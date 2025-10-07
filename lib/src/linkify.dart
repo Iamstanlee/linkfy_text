@@ -24,6 +24,7 @@ class LinkifyText extends StatelessWidget {
       this.maxLines,
       this.semanticsLabel,
       this.textWidthBasis,
+      this.mapReplace,
       Key? key})
       : super(key: key);
 
@@ -131,6 +132,8 @@ class LinkifyText extends StatelessWidget {
 
   final Map<LinkType, TextStyle>? customLinkStyles;
 
+  final Map<String, String>? mapReplace;
+
   @override
   Widget build(BuildContext context) {
     return Text.rich(
@@ -139,7 +142,8 @@ class LinkifyText extends StatelessWidget {
           linkStyle: linkStyle,
           onTap: onTap,
           linkTypes: linkTypes,
-          customLinkStyles: customLinkStyles),
+          customLinkStyles: customLinkStyles,
+          mapReplace: mapReplace),
       key: key,
       style: textStyle,
       strutStyle: strutStyle,
@@ -374,6 +378,7 @@ TextSpan _linkify({
   List<LinkType>? linkTypes,
   Map<LinkType, TextStyle>? customLinkStyles,
   Function(Link)? onTap,
+  Map<String, String>? mapReplace,
 }) {
   final _regExp = constructRegExpFromLinkType(linkTypes ?? [LinkType.url]);
 
@@ -394,7 +399,9 @@ TextSpan _linkify({
       // add the link
       spans.add(
         TextSpan(
-          text: link.value,
+          text: (mapReplace?[link.value ?? '']?.isNotEmpty ?? false)
+              ? (mapReplace?[link.value ?? ''] ?? '')
+              : link.value,
           style: customLinkStyles?[link.type] ?? linkStyle,
           recognizer: TapGestureRecognizer()
             ..onTap = () {
@@ -404,5 +411,6 @@ TextSpan _linkify({
       );
     }
   }
+
   return TextSpan(children: spans);
 }
